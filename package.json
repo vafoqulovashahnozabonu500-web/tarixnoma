@@ -1,0 +1,5 @@
+{
+  "name": "tarixnoma",
+  "private": true,
+  "engines": { "node": ">=18" }
+}

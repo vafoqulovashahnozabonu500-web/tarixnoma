@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarixnoma — O'zbekiston tarixi chatboti</title>
+<meta name="description" content="O'zbekiston tarixi bo'yicha sun'iy intellekt chatboti: tosh davridan mustaqillikkacha davrlar, sulolalar, allomalar. Javoblar ilmiy manbalarga tayanadi, fakt va rivoyat ajratib ko'rsatiladi.">
+<meta name="claude:search" content="O'zbekiston tarixi bo'yicha chatbot Tarixnoma. Foydalanuvchi qadimgi davlatlar, Somoniylar, Temuriylar, xonliklar, jadidlar, sovet davri va mustaqillik haqida so'raydi, bot o'zbek tilida xolis, ilmiy javob beradi va har javobni ilmiy aniq, munozarali yoki afsona deb belgilaydi. Sahifada 14 ta davr lentasi, 12 ta alloma, fakt yoki afsona o'yini va viktorina bor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Mavzu: O'zbekiston tarixi — jiddiy, salobatli. Ranglar Samarqand koshinlaridan: lojuvard (to'q ko'k), feruza, oltin, terrakota;
+   fon — eski qo'lyozma qog'ozi. Sarlavha: Cormorant Garamond, matn: Source Serif 4, tugmalar: Manrope. */
+:root{color-scheme:light;--bg:#f4eee2;--paper:#fbf8f1;--paper2:#f0e8d8;--line:#ddd1ba;--ink:#1d2533;--mute:#5d6170;
+--lapis:#1d3f73;--lapis2:#2b5ca3;--tq:#2d7f80;--gold:#a87b2a;--gold2:#d2a650;--terra:#9c4426;--plum:#6b3f6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Source Serif 4",Georgia,serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+.ui,.chip,.send,.help,.tab,.btn{font-family:Manrope,system-ui,sans-serif}
+.wrap{max-width:1260px;margin:0 auto;padding:0 max(3vw,16px)}
+/* naqshli chiziq (sakkiz qirrali yulduz — girih) */
+.girih{height:14px;background:var(--lapis) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cg fill='none' stroke='%23d2a650' stroke-width='1'%3E%3Crect x='9' y='2' width='10' height='10'/%3E%3Crect x='9' y='2' width='10' height='10' transform='rotate(45 14 7)'/%3E%3C/g%3E%3C/svg%3E") repeat-x center}
+header{display:flex;align-items:center;gap:18px;padding:30px 0 22px}
+.logo{flex:none;width:68px;height:68px}
+h1{font-size:clamp(40px,5.4vw,62px);color:var(--lapis);letter-spacing:-.01em}
+h1 em{color:var(--gold);font-weight:600}
+header p{margin:4px 0 0;color:var(--mute);max-width:64ch}
+.help{margin-left:auto;flex:none;border:1.5px solid var(--lapis);background:var(--paper);color:var(--lapis);border-radius:10px;padding:0 18px;min-height:46px;font-weight:800;font-size:15px}
+.help:hover{background:var(--lapis);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:24px;align-items:start;padding-bottom:28px}
+/* chat */
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;height:min(82vh,820px);min-height:580px;overflow:hidden;box-shadow:0 22px 50px -26px rgb(29 63 115/.45)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--lapis);color:#fff}
+.top b{display:block;font:700 23px/1.1 "Cormorant Garamond",serif;letter-spacing:.02em}
+.top small{font:600 13px Manrope,sans-serif;opacity:.85}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6fd3a6;margin-right:6px}
+.dot.off{background:var(--gold2)}
+.log{flex:1;overflow-y:auto;padding:22px 18px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(var(--paper),var(--paper2))}
+.m{max-width:88%;padding:13px 17px;border-radius:14px;animation:in .35s cubic-bezier(.16,1,.3,1);overflow-wrap:anywhere}
+.m p{margin:0 0 7px}.m p:last-child{margin:0}.m ul,.m ol{margin:4px 0 7px;padding-left:22px}.m li{margin:2px 0}
+.b{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);align-self:flex-start}
+.b b{color:var(--lapis)}
+.u{background:var(--lapis);color:#fff;align-self:flex-end;white-space:pre-line;font-family:Manrope,sans-serif;font-size:15.5px}
+.m h3{font-size:24px;color:var(--lapis);margin-bottom:4px}
+.m .yr{font:800 12px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 11px;border-radius:999px;font:800 12.5px Manrope,sans-serif;border:1.5px solid currentColor}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-aniq{color:var(--tq)}.t-mun{color:#9a6a0c}.t-afs{color:var(--terra)}.t-ara{color:var(--plum)}
+.thinking{color:var(--mute);font-style:italic}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.quick{display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid #c9b78f;background:#fff;border-radius:999px;padding:8px 15px;min-height:42px;font-size:14px;font-weight:700;color:var(--lapis)}
+.chip:hover{background:var(--lapis);border-color:var(--lapis);color:#fff}
+form{display:flex;gap:8px;padding:12px 16px 12px}
+#q{flex:1;font-size:16px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-family:Manrope,sans-serif}
+.send{background:var(--gold);color:#fff;border:0;border-radius:12px;padding:0 24px;min-height:48px;font-weight:800}
+.send:hover{background:#8a6420}.send:disabled{opacity:.5}
+.mode{font:500 13px/1.45 Manrope,sans-serif;color:var(--mute);text-align:center;padding:0 16px 12px;margin:0}
+/* yon panel */
+aside{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--paper2)}
+.tab{flex:1;border:0;background:none;padding:14px 6px;min-height:52px;font-weight:800;font-size:14px;color:var(--mute);border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--lapis);border-color:var(--gold);background:var(--paper)}
+.pane{padding:20px;max-height:min(76vh,760px);overflow-y:auto}
+.pane>p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.pane h2{font-size:30px;color:var(--lapis);margin-bottom:4px}
+/* davrlar lentasi */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--gold2),var(--lapis2))}
+.tl li{position:relative;padding-left:36px}
+.tl li::before{content:"";position:absolute;left:4px;top:19px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--gold);transition:background .2s}
+.tl li:hover::before{background:var(--gold)}
+.tl button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 10px 12px;border-radius:12px}
+.tl button:hover{background:var(--paper2)}
+.tl .when{display:block;font:800 12px Manrope,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.tl b{display:block;font:700 22px/1.15 "Cormorant Garamond",serif;color:var(--ink)}
+.tl span:last-child{display:block;font-size:14.5px;color:var(--mute);line-height:1.45}
+/* allomalar */
+.sch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sch button{display:flex;gap:11px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px;min-height:76px}
+.sch button:hover{border-color:var(--gold);box-shadow:0 8px 20px -14px rgb(29 63 115/.5)}
+.med{flex:none;width:48px;height:48px}
+.sch b{display:block;font:700 18px/1.1 "Cormorant Garamond",serif;color:var(--lapis)}
+.sch small{display:block;font:600 12px/1.35 Manrope,sans-serif;color:var(--mute)}
+/* fakt yoki afsona */
+.fm{border:1px solid var(--line);border-radius:16px;background:#fff;padding:22px;text-align:center}
+.fm .cnt{font:800 12px Manrope,sans-serif;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
+.fm blockquote{margin:12px 0 18px;font:600 italic 25px/1.25 "Cormorant Garamond",serif;color:var(--ink)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:1.5px solid var(--lapis);background:#fff;color:var(--lapis);border-radius:12px;padding:0 20px;min-height:46px;font-weight:800;font-size:15px}
+.btn:hover{background:var(--lapis);color:#fff}
+.btn.solid{background:var(--lapis);color:#fff}.btn.solid:hover{background:#142e55}
+.res{margin-top:14px;text-align:left;font-size:15.5px}
+.res .ok{color:var(--tq);font-weight:600}.res .no{color:var(--terra);font-weight:600}
+/* pastki qism */
+.lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:24px;padding-bottom:30px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card h2{font-size:32px;color:var(--lapis);margin-bottom:6px}
+.card>p{margin:0 0 16px;color:var(--mute);font-size:15.5px}
+.pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.pr li{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.pr svg{flex:none;width:34px;height:34px}
+.pr b{display:block;font:700 19px/1.15 "Cormorant Garamond",serif;color:var(--lapis);margin-bottom:2px}
+.pr span{font-size:14.5px;color:var(--mute);line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.legend .tag{margin:0}
+.qz .q{font:700 23px/1.2 "Cormorant Garamond",serif;margin:6px 0 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;min-height:48px;font-family:Manrope,sans-serif;font-weight:700;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--lapis)}
+.opt.good{border-color:var(--tq);background:#e3f1ef;color:#1d5b5c}.opt.bad{border-color:var(--terra);background:#f7e6df;color:var(--terra)}
+.bar{height:6px;border-radius:9px;background:var(--paper2);overflow:hidden;margin-bottom:6px}.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--mute);font-size:14.5px}
+footer p{margin:0 0 6px;max-width:90ch}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 30px 80px -20px rgb(0 0 0/.5)}
+dialog::backdrop{background:rgb(20 28 44/.55)}
+dialog .in{padding:26px}
+dialog h2{font-size:32px;color:var(--lapis);margin-bottom:8px}
+dialog ol{padding-left:22px;margin:8px 0 18px}dialog li{margin:6px 0}
+@media (max-width:960px){main,.lower{grid-template-columns:1fr}.chat{height:78vh;min-height:520px}.pane{max-height:none}}
+@media (max-width:560px){header{flex-wrap:wrap}.help{margin-left:0}.sch,.pr{grid-template-columns:1fr}.m{max-width:94%}.send{padding:0 16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="girih" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="3" y="3" width="58" height="58" rx="6" fill="#1d3f73"/>
+    <rect x="7" y="7" width="50" height="50" rx="3" fill="none" stroke="#d2a650" stroke-width="1.5"/>
+    <path d="M18 57V33c0-9 6-15 14-20 8 5 14 11 14 20v24z" fill="#f4eee2"/>
+    <path d="M23 57V35c0-6 4-10 9-14 5 4 9 8 9 14v22z" fill="#2d7f80"/>
+    <g fill="#d2a650"><rect x="28.5" y="38.5" width="7" height="7"/><rect x="28.5" y="38.5" width="7" height="7" transform="rotate(45 32 42)"/></g>
+  </svg>
+  <div>
+    <h1>Tarix<em>noma</em></h1>
+    <p>O'zbekiston tarixi bo'yicha sun'iy intellekt suhbatdoshi: tosh davridan mustaqillikkacha. Javoblar ilmiy manbalarga tayanadi, fakt va rivoyat ajratib ko'rsatiladi.</p>
+  </div>
+  <button class="help" id="helpBtn" type="button">Qanday ishlaydi?</button>
+</header>
+
+<main>
+  <section class="chat" aria-label="Chat">
+    <div class="top">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f4eee2"/><g fill="none" stroke="#a87b2a" stroke-width="1.6"><rect x="12" y="12" width="16" height="16"/><rect x="12" y="12" width="16" height="16" transform="rotate(45 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#1d3f73"/></svg>
+      <div><b>Tarixnoma</b><small><span class="dot off" id="dot"></span><span id="st">Ulanmoqda…</span></small></div>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form id="f" autocomplete="off">
+      <label for="q" style="position:absolute;left:-9999px">Savolingiz</label>
+      <input id="q" placeholder="Masalan: Temuriylar davri qanday bo'lgan?" maxlength="600">
+      <button class="send" id="sb" type="submit">Yuborish</button>
+    </form>
+    <p class="mode" id="mode"></p>
+  </section>
+
+  <aside>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="p1">Davrlar</button>
+      <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="p2">Allomalar</button>
+      <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="p3">Fakt yoki afsona</button>
+    </div>
+    <div class="pane" id="p1" role="tabpanel">
+      <h2>Davrlar lentasi</h2>
+      <p>Davrni bosing, Tarixnoma u haqida batafsil so'zlab beradi.</p>
+      <ol class="tl" id="tl"></ol>
+    </div>
+    <div class="pane" id="p2" role="tabpanel" hidden>
+      <h2>Buyuk allomalar</h2>
+      <p>Bu yurtdan chiqqan olimlar, shoirlar va davlat arboblari. Ismni bosing.</p>
+      <div class="sch" id="sch"></div>
+    </div>
+    <div class="pane" id="p3" role="tabpanel" hidden>
+      <h2>Fakt yoki afsona?</h2>
+      <p>Tarixda haqiqat va rivoyat ko'pincha aralashib ketadi. Qaysi biri ekanini toping.</p>
+      <div class="fm" id="fm"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="lower">
+  <section class="card">
+    <h2>Tarixnoma tamoyillari</h2>
+    <p>Tarix — xalq xotirasi. Shuning uchun suhbatdosh quyidagi qoidalarga amal qiladi.</p>
+    <ul class="pr" id="pr"></ul>
+    <div class="legend" aria-label="Javob belgilari">
+      <span class="tag t-aniq">Ilmiy jihatdan aniq</span><span class="tag t-mun">Olimlar orasida munozarali</span><span class="tag t-afs">Afsona yoki rivoyat</span><span class="tag t-ara">Aralash</span>
+    </div>
+  </section>
+  <section class="card qz" id="qz" aria-live="polite"></section>
+</div>
+
+<footer>
+  <p><b>Muhim:</b> Tarixnoma o'quv maqsadidagi yordamchi. Sun'iy intellekt ba'zan xato qilishi mumkin, shuning uchun muhim sana va faktlarni darsliklar, "O'zbekiston Milliy ensiklopediyasi" va ilmiy nashrlardan tekshiring.</p>
+  <p>Muallif: Vafoqulova Shahnozabonu · "O'zbekiston tarixi bo'yicha chatbot"</p>
+</footer>
+</div>
+
+<dialog id="dlg">
+  <div class="in">
+    <h2>Qanday ishlaydi?</h2>
+    <ol>
+      <li>Savolingizni yozing yoki o'ngdagi <b>davr</b> va <b>allomalar</b>dan birini bosing.</li>
+      <li>Javobni sun'iy intellekt (Google Gemini) yozadi. Unga faqat ilmiy ma'lumot berish, faktlarni to'qimaslik va munozarali masalalarda xolis bo'lish buyurilgan.</li>
+      <li>Har javob ostida <b>belgi</b> bor: ilmiy aniq, munozarali yoki afsona/rivoyat.</li>
+      <li>Internet yoki sun'iy intellekt ishlamasa, bot ichki bilimlar bazasidan javob beradi.</li>
+    </ol>
+    <button class="btn solid" type="button" id="dlgClose">Tushunarli</button>
+  </div>
+</dialog>
+
+<script>
+{
+/* ============ 1. Bilimlar bazasi: davrlar (sun'iy intellekt ulanmasa ham javob beradi) ============ */
+const ERA=[
+{n:"Tosh davri",w:"1 mln yildan ortiq avval",s:"Selung'ur, Teshiktosh, Obirahmat — ilk odamlar izlari",k:["tosh davr","ibtidoiy","teshiktosh","selung'ur","selungur","neandertal","obirahmat","zarautsoy","paleolit"],
+a:"O'zbekiston hududida odamlar juda qadimdan yashagan.\n- **Selung'ur g'ori** (Farg'ona vodiysi) — eng qadimgi manzilgohlardan, yoshi taxminan 1 million yildan ortiq deb baholanadi.\n- **Teshiktosh g'ori** (Boysun tog'lari) — 1938-yilda neandertal bola qoldiqlari topilgan.\n- **Obirahmat g'ori** (Toshkent viloyati) — o'rta paleolit davri yodgorligi.\n- **Zarautsoy** (Surxondaryo) qoyatosh rasmlari — ovchilik sahnalari.",tag:"aniq"},
+{n:"Ilk davlatlar",w:"Mil. av. 1-ming yillik boshlari",s:"Qadimgi Xorazm, So'g'diyona, Baqtriya",k:["ilk davlat","qadimgi davlat","xorazm","so'g'd","sug'd","baqtriya","avesto","afrosiyob","qadimgi"],
+a:"Miloddan avvalgi 1-ming yillik boshlarida ilk davlat uyushmalari shakllangan.\n- **Qadimgi Xorazm** — Amudaryo quyi oqimi.\n- **So'g'diyona** — Zarafshon va Qashqadaryo vohalari, markazi Maroqanda (**Afrosiyob**, hozirgi Samarqand).\n- **Baqtriya** — Amudaryoning yuqori oqimi, hozirgi Surxondaryo atrofi.\n- Zardushtiylik dinining muqaddas kitobi **\"Avesto\"** bu mintaqa bilan bog'lanadi; uning aynan qayerda yaratilgani olimlar orasida munozarali.",tag:"ara"},
+{n:"Ahamoniylar va Iskandar",w:"Mil. av. 6–4-asrlar",s:"To'maris, Spitamen va bosqinlarga qarshilik",k:["ahamoniy","kir ","doro","to'maris","tomaris","iskandar","makedon","spitamen","shiroq","massaget"],
+a:"Mil. av. 6-asrda mintaqaning bir qismi **Ahamoniylar** (Eron) davlati tarkibiga kiritilgan.\n- Yunon tarixchisi **Gerodot** yozishicha, massagetlar malikasi **To'maris** mil. av. 530-yilda Kir II qo'shinini yenggan.\n- Mil. av. 329–327-yillarda **Iskandar Zulqarnayn** (Aleksandr Makedonskiy) yurishlariga qarshi **Spitamen** boshchiligida qattiq qarshilik ko'rsatilgan.\n- **Shiroq** jasorati haqidagi hikoya — Polien keltirgan **rivoyat**.",tag:"ara"},
+{n:"Kushon podsholigi",w:"Milodiy 1–3-asrlar",s:"Buyuk ipak yo'li va buddaviylik yodgorliklari",k:["kushon","kanishka","fayoztepa","qoratepa","dalvarzin","budda","ipak yo'l","ipak yol"],
+a:"**Kushon podsholigi** milodiy 1–3-asrlarda Markaziy Osiyo, Afg'oniston va Shimoliy Hindistonni birlashtirgan qudratli davlat bo'lgan.\n- Mashhur hukmdori — **Kanishka**.\n- **Buyuk ipak yo'li** orqali savdo va madaniy aloqalar kuchaygan.\n- Termiz atrofidagi **Fayoztepa**, **Qoratepa** va **Dalvarzintepa** — buddaviylik ibodatxonalari va shahar qoldiqlari.",tag:"aniq"},
+{n:"Eftaliylar va Turk xoqonligi",w:"5–8-asrlar",s:"Ko'chmanchi davlatlar, Afrosiyob devoriy suratlari",k:["eftal","xoqonlik","turk xoqon","kidarit","varxuman","devoriy surat"],
+a:"5-asrda mintaqada **Eftaliylar** davlati hukmronlik qilgan.\n- **552-yilda** Oltoyda tashkil topgan **Turk xoqonligi** 6-asr o'rtalarida Eftaliylarni yengib, mintaqani o'z ta'siriga olgan.\n- Bu davrda So'g'd savdogarlari Buyuk ipak yo'lida yetakchi bo'lgan.\n- Samarqanddagi **Afrosiyob devoriy suratlari** (7-asr, hukmdor Varxuman davri) — o'sha davr madaniyatining noyob yodgorligi.",tag:"aniq"},
+{n:"Arab xalifaligi davri",w:"8-asr",s:"Islomning tarqalishi, Muqanna qo'zg'oloni",k:["arab","xalifa","qutayba","islom","muqanna","abbosiy","umaviy"],
+a:"8-asr boshlarida mintaqa **Arab xalifaligi** tarkibiga kiritilgan.\n- **Qutayba ibn Muslim** yurishlari (705–715-yillar) davomida Buxoro, Samarqand, Xorazm egallangan.\n- Mahalliy aholi qattiq qarshilik ko'rsatgan, eng mashhuri — **Muqanna qo'zg'oloni** (taxminan 770–780-yillar).\n- Asta-sekin **islom dini** keng tarqalgan, arab yozuvi va ilm-fan an'anasi rivojlangan.",tag:"aniq"},
+{n:"Somoniylar davlati",w:"9–10-asrlar",s:"Buxoro poytaxti, ilm-fan gullagan davr",k:["somoniy","ismoil somoniy","nasr","renessans","uyg'onish"],
+a:"**Somoniylar** (9-asr – 999-yil) poytaxti **Buxoro** bo'lgan mustaqil davlat barpo etgan.\n- Mashhur hukmdori — **Ismoil Somoniy** (892–907).\n- **Ismoil Somoniy maqbarasi** (9–10-asrlar) — Markaziy Osiyo me'morchiligining nodir durdonasi.\n- Bu davr va undan keyingi asrlar ilm-fan yuksalgani uchun **\"Sharq Uyg'onish davri\"** deb ham ataladi: Ibn Sino, Beruniy va boshqa allomalar shu muhitda yetishgan.",tag:"aniq"},
+{n:"Qoraxoniylar va Xorazmshohlar",w:"10–13-asr boshlari",s:"Turkiy sulolalar, \"Qutadg'u bilig\", \"Devonu lug'otit turk\"",k:["qoraxoniy","g'aznaviy","gaznaviy","saljuq","xorazmshoh","anushtegin","qutadg'u","devonu","koshg'ariy"],
+a:"999-yilda **Qoraxoniylar** Buxoroni egallab, Somoniylar davlatiga barham bergan.\n- Bu davrda turkiy tilda nodir asarlar yaratilgan: **Yusuf Xos Hojibning \"Qutadg'u bilig\"** (1069–1070) va **Mahmud Koshg'ariyning \"Devonu lug'otit turk\"** (1072–1074).\n- **G'aznaviylar** va **Saljuqiylar** ham mintaqa tarixida muhim o'rin tutgan.\n- **Xorazmshohlar** (Anushteginiylar) 12-asr oxiri – 13-asr boshida katta saltanatga aylangan, poytaxti Urganch bo'lgan.",tag:"aniq"},
+{n:"Mo'g'ullar bosqini",w:"1219–1221-yillar",s:"Jaloliddin Manguberdi qarshiligi, Chig'atoy ulusi",k:["mo'g'ul","mogul","chingiz","jaloliddin","manguberdi","o'tror","chig'atoy","chigatoy"],
+a:"**1219–1221-yillarda** Chingizxon qo'shinlari Xorazmshohlar davlatini bosib olgan.\n- **O'tror**, **Buxoro**, **Samarqand**, **Urganch** kabi shaharlar qattiq qarshilikdan keyin vayron qilingan, aholi katta talafot ko'rgan.\n- **Jaloliddin Manguberdi** bosqinchilarga qarshi yillar davomida kurashgan.\n- Keyinchalik hudud **Chig'atoy ulusi** tarkibiga kirgan.",tag:"aniq"},
+{n:"Temuriylar davri",w:"1370–1507-yillar",s:"Samarqand va Hirot — ilm, san'at va me'morchilik markazlari",k:["temur","temuriy","ulug'bek","ulugbek","samarqand","registon","bibixonim","shohizinda","hirot","husayn boyqaro","go'ri amir"],
+a:"**Amir Temur** 1370-yilda hokimiyatni qo'lga olib, poytaxti **Samarqand** bo'lgan ulkan davlat barpo etgan.\n- Temuriylar davrida **Bibixonim masjidi**, **Shohizinda**, **Go'ri Amir**, **Registon**dagi **Ulug'bek madrasasi** (1417–1420) qurilgan.\n- **Mirzo Ulug'bek** rasadxonasi (1420-yillar) jahon astronomiyasiga katta hissa qo'shgan.\n- Hirotda **Alisher Navoiy**, musavvir **Kamoliddin Behzod** ijod qilgan.\n- Shu bilan birga, yurishlar ko'plab xalqlarga talafot keltirgani ham tarixiy manbalarda qayd etilgan.",tag:"aniq"},
+{n:"Uch xonlik davri",w:"16–19-asrlar",s:"Buxoro, Xiva va Qo'qon xonliklari",k:["shayboniy","xonlik","buxoro amirligi","buxoro xonligi","xiva","qo'qon","qoqon","mang'it","ashtarxoniy"],
+a:"1500–1507-yillarda **Muhammad Shayboniyxon** Temuriylar hokimiyatiga barham bergan.\n- **Buxoro xonligi** (1756-yildan Mang'itlar sulolasi bilan **Buxoro amirligi**).\n- **Xiva xonligi** (16-asr boshidan).\n- **Qo'qon xonligi** (18-asr boshidan, taxminan 1709–1710-yillar).\n- Bu davrda madrasalar, karvonsaroylar qurilgan, ammo xonliklar o'rtasidagi urushlar va Buyuk ipak yo'lining susayishi mintaqani zaiflashtirgan.",tag:"aniq"},
+{n:"Rossiya imperiyasi va jadidlar",w:"1865–1917-yillar",s:"Bosqin, Turkiston general-gubernatorligi, ma'rifatparvarlar",k:["rossiya","chor","imperiya","general-gubernator","turkiston general","1865","1916","jadid","behbudiy","munavvar","avloniy","padarkush","usuli jadid"],
+a:"**1865-yilda Toshkent** Rossiya imperiyasi qo'shinlari tomonidan egallangan.\n- **1867-yilda** Turkiston general-gubernatorligi tuzilgan; **1876-yilda** Qo'qon xonligi tugatilgan; Buxoro va Xiva Rossiyaga qaram bo'lib qolgan.\n- **1916-yilda** mahalliy aholini front orti ishlariga safarbar qilish farmoniga qarshi xalq qo'zg'oloni bo'lgan.\n- **Jadidlar** (Behbudiy, Munavvar qori, Avloniy, Fitrat va boshqalar) yangi usul maktablari, teatr va matbuot orqali xalqni ma'rifatga chorlagan.",tag:"aniq"},
+{n:"Sovet davri",w:"1917–1991-yillar",s:"Turkiston muxtoriyati, O'zSSR, qatag'onlar, urush",k:["sovet","shoro","o'zssr","ozssr","muxtoriyat","qatag'on","qatagon","1937","bosmachi","istiqlolchi","urush","1966","zilzila","orol","paxta"],
+a:"- **1917-yil noyabrda** Qo'qonda **Turkiston muxtoriyati** e'lon qilingan, 1918-yil fevralida qurol kuchi bilan bostirilgan.\n- 1918–1920-yillardagi qurolli harakat sovet davrida \"bosmachilik\", bugungi tarixshunoslikda ko'pincha **\"istiqlolchilik harakati\"** deb ataladi.\n- **1924-yil 27-oktabrda** O'zbekiston SSR tuzilgan.\n- **1937–1938-yillardagi qatag'onlarda** Abdulla Qodiriy, Cho'lpon, Fitrat kabi ko'plab ziyolilar qurbon bo'lgan.\n- Ikkinchi jahon urushida yuz minglab o'zbekistonliklar halok bo'lgan.\n- **1966-yil 26-aprel**da Toshkent zilzilasi; paxta yakkahokimligi Orol fojiasiga sabab bo'lgan.",tag:"aniq"},
+{n:"Mustaqillik davri",w:"1991-yildan hozirgacha",s:"Mustaqil O'zbekiston Respublikasi",k:["mustaqil","istiqlol","1991","konstitutsiya","bmt","referendum","respublika"],
+a:"- **1990-yil 20-iyunda** Mustaqillik deklaratsiyasi qabul qilingan.\n- **1991-yil 31-avgustda** O'zbekiston davlat mustaqilligi e'lon qilingan; **1-sentabr** — Mustaqillik kuni.\n- **1991-yil 29-dekabrda** mustaqillik umumxalq referendumida qo'llab-quvvatlangan.\n- **1992-yil 2-martda** O'zbekiston BMTga a'zo bo'lgan.\n- **1992-yil 8-dekabrda** Konstitutsiya qabul qilingan; **2023-yil 30-aprel**dagi referendumda yangi tahrirdagi Konstitutsiya qabul qilingan.",tag:"aniq"}];
+
+/* allomalar: [ism, yillar, kim edi, savol, kalit so'zlar, qisqa javob] */
+const SCH=[
+["Al-Xorazmiy","taxm. 783–850","Matematik, algebra asoschisi","Muhammad al-Xorazmiy kim bo'lgan va ilm-fanga qanday hissa qo'shgan?",["xorazmiy","algebra","algoritm"],"**Muhammad ibn Muso al-Xorazmiy** (taxm. 783–850) Bag'doddagi \"Bayt ul-hikma\"da ijod qilgan.\n- \"Al-jabr val-muqobala\" asari **algebra** faniga asos solgan, \"algebra\" so'zi shu nomdan kelib chiqqan.\n- **\"Algoritm\"** atamasi uning lotincha nomi \"Algoritmi\"dan olingan.\n- Hind raqamlari va o'nlik sanoq tizimini keng tarqatgan."],
+["Al-Farg'oniy","taxm. 797–865","Astronom","Ahmad al-Farg'oniy qanday olim bo'lgan?",["farg'oniy","farg'oni","alfraganus"],"**Ahmad al-Farg'oniy** (taxm. 797–865) — astronom va muhandis.\n- Uning astronomiyaga oid asari Yevropada lotin tilida **\"Alfraganus\"** nomi bilan mashhur bo'lgan.\n- Misrda Nil daryosi suv sathini o'lchaydigan inshoot (**miqyos**) qurilishiga rahbarlik qilgan."],
+["Imom al-Buxoriy","810–870","Muhaddis","Imom al-Buxoriy kim bo'lgan?",["buxoriy","hadis","muhaddis"],"**Imom al-Buxoriy** (810–870) Buxoroda tug'ilgan, hadis ilmining eng yirik olimlaridan.\n- Uning **\"Al-Jomi' as-sahih\"** asari musulmon olamida eng ishonchli hadis to'plamlaridan biri hisoblanadi.\n- Maqbarasi Samarqand yaqinidagi Xartang qishlog'ida."],
+["Beruniy","973–1048","Qomusiy olim","Abu Rayhon Beruniy qaysi fanlarda ijod qilgan?",["beruniy","biruni"],"**Abu Rayhon Beruniy** (973–1048) Xorazmda tug'ilgan qomusiy olim.\n- Astronomiya, matematika, geografiya, mineralogiya, tarix fanlarida 150 dan ortiq asar yozgan deb hisoblanadi.\n- **\"Qadimgi xalqlardan qolgan yodgorliklar\"**, **\"Hindiston\"** asarlari mashhur.\n- Yerning aylanishi va o'lchamlari haqida o'z davri uchun ilg'or fikrlarni bildirgan."],
+["Ibn Sino","980–1037","Tabib, faylasuf","Ibn Sino haqida so'zlab bering",["ibn sino","avitsenna","avicenna","tib qonun"],"**Abu Ali ibn Sino** (980–1037) Buxoro yaqinidagi **Afshona** qishlog'ida tug'ilgan.\n- **\"Tib qonunlari\"** asari Yevropa universitetlarida bir necha asr davomida asosiy tibbiyot darsligi bo'lgan.\n- Falsafa, mantiq, astronomiya, musiqa bo'yicha ham asarlar yozgan.\n- G'arbda **Avitsenna** nomi bilan mashhur."],
+["Amir Temur","1336–1405","Davlat arbobi, sarkarda","Amir Temur davlati qanday tuzilgan va uning tarixdagi o'rni qanday?",["amir temur","temur","sohibqiron","temur tuzuklari"],"**Amir Temur** (1336–1405) Kesh (Shahrisabz) yaqinidagi Xo'ja Ilg'or qishlog'ida tug'ilgan.\n- **1370-yilda** hokimiyatni qo'lga olib, poytaxti **Samarqand** bo'lgan ulkan saltanat barpo etgan.\n- **1402-yilda** Anqara yaqinida Usmonli sulton Boyazidni yenggan.\n- Samarqandni ilm va me'morchilik markaziga aylantirgan.\n- Tarixchilar uning davlatchilikdagi yutuqlari bilan birga yurishlari keltirgan talafotlarni ham qayd etadi."],
+["Mirzo Ulug'bek","1394–1449","Astronom, hukmdor","Mirzo Ulug'bek rasadxonasi haqida so'zlab bering",["ulug'bek","ulugbek","rasadxona","zij"],"**Mirzo Ulug'bek** (1394–1449) — Amir Temurning nabirasi, Samarqand hukmdori va buyuk astronom.\n- 1420-yillarda Samarqandda ulkan **rasadxona** qurdirgan.\n- **\"Ziji Ko'ragoniy\"** asarida 1018 ta yulduz o'rni aniq keltirilgan.\n- Rasadxona qoldiqlari **1908-yilda** arxeolog V. Vyatkin tomonidan topilgan."],
+["Alisher Navoiy","1441–1501","Shoir, mutafakkir","Alisher Navoiy ijodi va \"Xamsa\" haqida so'zlab bering",["navoiy","xamsa","muhokamat"],"**Alisher Navoiy** (1441–1501) Hirotda tug'ilgan buyuk shoir va davlat arbobi.\n- Besh dostondan iborat **\"Xamsa\"**ni turkiy tilda yaratgan.\n- **\"Muhokamat ul-lug'atayn\"** asarida turkiy tilning boy imkoniyatlarini isbotlagan.\n- O'zbek adabiy tilining asoschisi sifatida e'zozlanadi."],
+["Bobur","1483–1530","Shoh, shoir, tarixchi","Zahiriddin Muhammad Bobur va \"Boburnoma\" haqida so'zlab bering",["bobur","boburnoma","boburiy"],"**Zahiriddin Muhammad Bobur** (1483–1530) Andijonda tug'ilgan.\n- **1526-yilda** Panipat jangidan so'ng Hindistonda **Boburiylar** sulolasiga asos solgan.\n- **\"Boburnoma\"** — o'z davrining noyob tarixiy-memuar asari.\n- Lirik shoir sifatida ham mashhur."],
+["Behbudiy","1875–1919","Jadidlar yetakchisi","Mahmudxo'ja Behbudiy va jadidlar harakati haqida so'zlab bering",["behbudiy"],"**Mahmudxo'ja Behbudiy** (1875–1919) — Turkiston jadidlarining yetakchilaridan.\n- Birinchi o'zbek dramasi **\"Padarkush\"**ni yozgan.\n- \"Oyina\" jurnali va \"Samarqand\" gazetasini chiqargan, yangi usul maktablari uchun darsliklar yozgan.\n- 1919-yilda Qarshida qatl etilgan."],
+["Fitrat","1886–1938","Olim, adib","Abdurauf Fitrat kim bo'lgan?",["fitrat"],"**Abdurauf Fitrat** (1886–1938) Buxoroda tug'ilgan jadid adib, olim va dramaturg.\n- O'zbek tilshunosligi va adabiyotshunosligi asoschilaridan.\n- \"Abulfayzxon\", \"Hind ixtilolchilari\" kabi dramalar muallifi.\n- **1938-yilda** qatag'on qurboni bo'lgan, keyinchalik oqlangan."],
+["Abdulla Qodiriy","1894–1938","Romannavis","Abdulla Qodiriy va \"O'tkan kunlar\" romani haqida so'zlab bering",["qodiriy","o'tkan kunlar","otkan kunlar","mehrobdan chayon"],"**Abdulla Qodiriy** (1894–1938) Toshkentda tug'ilgan, o'zbek romanchiligining asoschisi.\n- **\"O'tkan kunlar\"** — birinchi o'zbek romani (1922–1926-yillarda nashr etilgan).\n- \"Mehrobdan chayon\" romani ham mashhur.\n- **1938-yilda** qatag'on qurboni bo'lgan, keyinchalik oqlangan."]];
+
+const FM=[
+["\"Algoritm\" so'zi al-Xorazmiy nomidan kelib chiqqan.",true,"To'g'ri. Uning asarlari lotin tiliga tarjima qilinganda muallif nomi \"Algoritmi\" deb yozilgan, \"algoritm\" atamasi shundan olingan."],
+["Shiroq ismli cho'pon Doro qo'shinini cho'lda adashtirib, halok qilgan.",false,"Bu — rivoyat. Hikoyani milodiy 2-asrda yashagan yunon muallifi Polien keltirgan. U xalq jasoratining ramzi, ammo tarixiy fakt sifatida tasdiqlanmagan."],
+["Ulug'bek rasadxonasi qoldiqlari 1908-yilda topilgan.",true,"To'g'ri. Arxeolog V. Vyatkin 1908-yilda Samarqanddagi Ko'hak tepaligida rasadxonaning ulkan sekstanti qoldig'ini topgan."],
+["Go'ri Amir maqbarasida urush boshlanishi haqida \"la'nat\" yozuvi bo'lgan va u 1941-yilda amalga oshgan.",false,"Afsona. Maqbara 1941-yil iyunida ilmiy maqsadda ochilgan va shu kunlarda urush boshlangan, ammo \"la'nat yozuvi\" haqidagi gap keyin paydo bo'lgan rivoyat, ilmiy manbalarda tasdiqlanmagan."],
+["Ibn Sino Buxoro yaqinidagi Afshona qishlog'ida tug'ilgan.",true,"To'g'ri. Bu ma'lumot uning shogirdi Juzjoniy yozib qoldirgan tarjimai holda keltirilgan."],
+["Alpomish — hujjatlar bilan tasdiqlangan tarixiy shaxs.",false,"Afsona. Alpomish — xalq dostoni qahramoni. Doston xalq tarixi va qadriyatlarini aks ettiradi, ammo qahramonning o'zi folklor obrazi."],
+["Bobur Hindistonda yangi sulolaga asos solgan.",true,"To'g'ri. 1526-yildagi Panipat jangidan keyin u Boburiylar sulolasiga asos solgan, bu sulola 19-asr o'rtasigacha hukm surgan."]];
+
+const QZ=[["O'zbekiston davlat mustaqilligi qachon e'lon qilingan?",["1990-yil 20-iyun","1991-yil 31-avgust","1992-yil 8-dekabr"],1],
+["Mirzo Ulug'bek rasadxonasi qaysi shaharda qurilgan?",["Buxoro","Xiva","Samarqand"],2],
+["\"O'tkan kunlar\" romanining muallifi kim?",["Abdulla Qodiriy","Cho'lpon","Abdulla Avloniy"],0],
+["\"Tib qonunlari\" asarini kim yozgan?",["Beruniy","Ibn Sino","Al-Xorazmiy"],1],
+["Toshkent qaysi yili Rossiya imperiyasi qo'shinlari tomonidan egallangan?",["1865","1876","1917"],0],
+["Teshiktosh g'orida nima topilgan?",["Oltin xazina","Neandertal bola qoldiqlari","Qadimgi qo'lyozma"],1],
+["\"Boburnoma\" muallifi qaysi sulolaga asos solgan?",["Temuriylar","Shayboniylar","Boburiylar"],2]];
+
+const PR=[["book","Faqat manbalarga tayanadi","Arxeologik topilmalar, yozma manbalar va akademik tarixshunoslik. Sana yoki faktni to'qimaydi."],
+["scale","Xolis va muvozanatli","Munozarali masalalarda turli qarashlarni ko'rsatadi, tomon tanlamaydi."],
+["star","Fakt va rivoyatni ajratadi","Har javob ostidagi belgi ishonchlilik darajasini ko'rsatadi."],
+["hands","Hurmat bilan","Hech bir xalq yoki dinni kamsitmaydi, qurbonlarni hurmat bilan eslaydi, bugungi siyosatga baho bermaydi."]];
+const PI={book:'<rect x="4" y="6" width="26" height="22" rx="2" fill="#1d3f73"/><path d="M17 8v18" stroke="#d2a650" stroke-width="2"/><path d="M8 11h6M8 15h6M20 11h6M20 15h6" stroke="#f4eee2" stroke-width="1.6"/>',
+scale:'<path d="M17 5v24M9 29h16M6 10h22" stroke="#1d3f73" stroke-width="2.2" stroke-linecap="round"/><path d="M6 10 2 19h8zM28 10l-4 9h8z" fill="#d2a650"/>',
+star:'<g fill="none" stroke="#2d7f80" stroke-width="2.2"><rect x="9" y="9" width="16" height="16"/><rect x="9" y="9" width="16" height="16" transform="rotate(45 17 17)"/></g><circle cx="17" cy="17" r="3.5" fill="#d2a650"/>',
+hands:'<path d="M17 29C8 23 4 18 4 12.5A6.5 6.5 0 0 1 17 10a6.5 6.5 0 0 1 13 2.5C30 18 26 23 17 29z" fill="#9c4426"/>'};
+
+/* Sun'iy intellektga ko'rsatma (saytda shu mazmundagi to'liq matn api/chat.js ichida ishlaydi) */
+const SYS=`Sen "Tarixnoma"san — O'zbekiston va Markaziy Osiyo tarixi bo'yicha bilimdon, xolis va hurmatli maslahatchi.
+- Faqat ilmiy tasdiqlangan ma'lumot ber (arxeologik topilmalar, yozma manbalar, akademik tarixshunoslik). Sana, raqam, ism yoki iqtibosni hech qachon to'qima; bilmasang ochiq ayt.
+- Taxminiy sanalarni "taxminan", "mil. av." bilan belgilab ber. Fakt, faraz va afsonani aniq ajrat.
+- Munozarali mavzularda (masalan 1918–1920-yillardagi harakat: "bosmachilik" / "istiqlolchilik harakati") turli qarashlarni xolis ko'rsat.
+- Hech bir xalq, millat yoki dinni kamsitma; qo'shni xalqlar bilan umumiy tarixni hurmat bilan tilga ol. Urush va qatag'onlarni hurmat bilan, ortiqcha tafsilotsiz yorit.
+- Hozirgi siyosatchilar va siyosiy bahslarga baho berma. Tarixiy shaxslarni ilohiylashtirma ham, qoralama ham.
+- Faqat o'zbek tilida (lotin), adabiy va hurmatli ohangda yoz. Muhim sana va ismlarni **qalin** qil. Javob 80–200 so'z. Tarixdan uzoq savollarda muloyimlik bilan tarixga qaytar.
+Javob oxirida ikkita alohida qator yoz:
+ISHONCH: <Ilmiy jihatdan aniq | Olimlar orasida munozarali | Afsona yoki rivoyat | Aralash: fakt va rivoyat — bittasini tanla>
+TAKLIF: <2–3 ta qisqa savol, " | " bilan ajratilgan>`;
+
+/* ============ 2. Yordamchilar ============ */
+const $=id=>document.getElementById(id);
+const log=$("log"),quick=$("quick"),q=$("q"),sb=$("sb");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().replace(/[ʻʼ’‘`]/g,"'").replace(/\s+/g," ").trim();
+function md(s){const L=esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").split(/\n+/);let h="",ls=null;
+  for(const l of L){const u=l.match(/^\s*[-•*]\s+(.*)/),o=l.match(/^\s*\d+[.)]\s+(.*)/),m=u||o,tag=u?"ul":"ol";
+    if(m){if(ls!==tag){if(ls)h+=`</${ls}>`;h+=`<${tag}>`;ls=tag}h+=`<li>${m[1]}</li>`}
+    else{if(ls){h+=`</${ls}>`;ls=null}if(l.trim())h+=`<p>${l}</p>`}}
+  return h+(ls?`</${ls}>`:"")}
+function bubble(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function user(t){bubble("u","").textContent=t}
+const TAGS={aniq:["t-aniq","Ilmiy jihatdan aniq"],mun:["t-mun","Olimlar orasida munozarali"],afs:["t-afs","Afsona yoki rivoyat"],ara:["t-ara","Aralash: fakt va rivoyat"]};
+const tagHtml=k=>TAGS[k]?`<div><span class="tag ${TAGS[k][0]}">${TAGS[k][1]}</span></div>`:"";
+function tagKey(s){s=norm(s||"");if(!s)return"";if(s.includes("aralash"))return"ara";if(s.includes("munozara"))return"mun";if(s.includes("afsona")||s.includes("rivoyat"))return"afs";if(s.includes("aniq"))return"aniq";return""}
+const MED=(t,i)=>{const c=["#1d3f73","#2d7f80","#9c4426"][i%3];return`<svg class="med" viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(24 24)"><rect x="-17" y="-17" width="34" height="34" fill="${c}"/><rect x="-17" y="-17" width="34" height="34" fill="${c}" transform="rotate(45)"/><circle r="15" fill="none" stroke="#d2a650" stroke-width="1.4"/></g><text x="24" y="30.5" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="19" fill="#f4eee2">${t}</text></svg>`};
+
+/* ============ 3. Sahifa qismlari ============ */
+const goChat=()=>{if(matchMedia("(max-width:960px)").matches)log.scrollIntoView({behavior:"smooth",block:"center"})};
+$("tl").innerHTML=ERA.map((e,i)=>`<li><button type="button" data-i="${i}"><span class="when">${esc(e.w)}</span><b>${esc(e.n)}</b><span>${esc(e.s)}</span></button></li>`).join("");
+$("tl").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){ask(`${ERA[+b.dataset.i].n} (${ERA[+b.dataset.i].w}) haqida so'zlab bering`);goChat()}});
+$("sch").innerHTML=SCH.map((s,i)=>`<button type="button" data-i="${i}">${MED(s[0].replace(/^(Al-|Imom al-|Mirzo |Amir |Abdulla )/,"")[0],i)}<div><b>${esc(s[0])}</b><small>${esc(s[1])} · ${esc(s[2])}</small></div></button>`).join("");
+$("sch").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){ask(SCH[+b.dataset.i][3]);goChat()}});
+$("pr").innerHTML=PR.map(([i,a,b])=>`<li><svg viewBox="0 0 34 34" aria-hidden="true">${PI[i]}</svg><div><b>${a}</b><span>${b}</span></div></li>`).join("");
+const TB=[["t1","p1"],["t2","p2"],["t3","p3"]];
+for(const [t] of TB)$(t).onclick=()=>{for(const [x,y] of TB){$(x).setAttribute("aria-selected",x===t);$(y).hidden=x!==t}};
+$("helpBtn").onclick=()=>$("dlg").showModal();$("dlgClose").onclick=()=>$("dlg").close();
+
+/* ---- Fakt yoki afsona ---- */
+let fi=0,fscore=0;
+function fmShow(){const o=$("fm");
+  if(fi>=FM.length){o.innerHTML=`<div class="cnt">Natija</div><blockquote>${fscore} / ${FM.length} to'g'ri</blockquote><p class="res">${fscore>=6?"Ajoyib! Siz fakt va rivoyatni yaxshi ajratasiz.":"Yaxshi urinish! Tarixda rivoyatlar ko'p, ularni manbalar bilan tekshirish muhim."}</p><div class="row"><button class="btn solid" type="button" id="fmR">Qaytadan</button></div>`;
+    $("fmR").onclick=()=>{fi=0;fscore=0;fmShow()};return}
+  const [s]=FM[fi];
+  o.innerHTML=`<div class="cnt">${fi+1} / ${FM.length}</div><blockquote>${esc(s)}</blockquote><div class="row" id="fmB"><button class="btn" type="button" data-v="1">Fakt</button><button class="btn" type="button" data-v="0">Afsona</button></div><div class="res" id="fmRes"></div>`;
+  $("fmB").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;const ok=(b.dataset.v==="1")===FM[fi][1];if(ok)fscore++;
+    $("fmB").innerHTML="";$("fmRes").innerHTML=`<p><span class="${ok?"ok":"no"}">${ok?"To'g'ri topdingiz.":"Bu safar topa olmadingiz."}</span> ${esc(FM[fi][2])}</p><div class="row"><button class="btn solid" type="button" id="fmN">Keyingisi</button></div>`;
+    $("fmN").onclick=()=>{fi++;fmShow()};$("fmN").focus()}}
+fmShow();
+
+/* ---- Viktorina ---- */
+let qi=0,qs=0;
+function qzShow(){const o=$("qz");
+  if(qi>=QZ.length){o.innerHTML=`<h2>Viktorina</h2><p>Natijangiz: <b>${qs} / ${QZ.length}</b>. ${qs===QZ.length?"Barakalla, a'lo natija!":qs>=4?"Yaxshi bilasiz!":"Davrlar lentasini o'qib, yana urinib ko'ring."}</p><button class="btn solid" type="button" id="qzR">Qaytadan boshlash</button>`;
+    $("qzR").onclick=()=>{qi=0;qs=0;qzShow()};return}
+  const [t,ops]=QZ[qi];
+  o.innerHTML=`<h2>Viktorina</h2><div class="bar"><i style="width:${qi/QZ.length*100}%"></i></div><p class="ui" style="margin:0;font-size:13px;font-weight:700;color:var(--mute)">${qi+1}-savol, jami ${QZ.length} ta</p><div class="q">${esc(t)}</div><div class="opts" id="ops">${ops.map((x,i)=>`<button class="opt" type="button" data-i="${i}">${esc(x)}</button>`).join("")}</div>`;
+  $("ops").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const c=QZ[qi][2],ok=+b.dataset.i===c;if(ok)qs++;
+    [...$("ops").children].forEach((x,i)=>{x.disabled=true;if(i===c)x.classList.add("good");else if(x===b)x.classList.add("bad")});
+    setTimeout(()=>{qi++;qzShow()},1300)}}
+qzShow();
+
+/* ============ 4. Sun'iy intellekt (Gemini) ============ */
+let mode="offline",sample=null,busy=false;const hist=[];
+function setMode(){$("st").textContent=mode==="offline"?"Oflayn rejim":"Sun'iy intellekt ulangan";$("dot").className="dot"+(mode==="offline"?" off":"");
+  $("mode").textContent=mode==="offline"?"Sun'iy intellekt ulanmagan: javoblar ichki bilimlar bazasidan olinadi.":mode==="site"?"Javoblarni Google Gemini yozadi. Sun'iy intellekt xato qilishi mumkin: muhim faktlarni darslik va ilmiy manbalardan tekshiring.":"Ko'rib chiqish rejimi: javoblarni Claude yozadi. Saytda Gemini ishlaydi."}
+async function detect(){
+  try{const r=await fetch("api/chat");if(r.ok&&(await r.json()).ok){mode="site";return setMode()}}catch(e){}
+  try{if(window.claude?.use){sample=await window.claude.use("sample");if(sample){mode="preview";return setMode()}}}catch(e){}
+  mode="offline";setMode()}
+async function aiAnswer(onText){try{return await aiOnce(onText)}catch(e){if(e.code==="rate_limited")throw e;await new Promise(r=>setTimeout(r,1500));return aiOnce(onText)}}
+async function aiOnce(onText){const msgs=hist.slice(-10);
+  if(mode==="preview"){const input=msgs.map((m,i)=>i===0?{role:"user",content:SYS+"\n\nSavol: "+m.content}:m);
+    return (await sample(input,{cache:false,onText:({text})=>onText(text)})).text}
+  const r=await fetch("api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"xato"),{code:r.status===429?"rate_limited":"err"});return j.text}
+function split(t){const keep=[],sug=[];let tag="";
+  for(const l of t.split("\n")){const m=l.match(/^[\s*]*TAKLIF\**\s*:?\**\s*(.*)$/i),n=l.match(/^[\s*]*ISHONCH\**\s*:?\**\s*(.*)$/i);
+    if(n){tag=tagKey(n[1]);continue}
+    if(!m){keep.push(l);continue}
+    sug.push(...m[1].split("|").map(x=>x.trim().replace(/^[<"]|[>"]$/g,"")).filter(Boolean))}
+  return {body:keep.join("\n").replace(/\n\s*(I|IS|ISH|ISHO|ISHON|ISHONC|T|TA|TAK|TAKL|TAKLI)\s*$/,"").trim(),sug:sug.slice(0,3),tag}}
+
+/* ============ 5. Oflayn javoblar ============ */
+function offline(raw){const t=norm(raw);
+  if(/^(salom|assalom|hello|hi\b|qalesiz|qalaysiz)/.test(t))return "<p>Va alaykum assalom! O'zbekiston tarixining qaysi davri yoki qaysi allomasi sizni qiziqtiradi?</p>";
+  if(/(rahmat|raxmat|tashakkur)/.test(t))return "<p>Arzimaydi! Tarixga qiziqishingiz tahsinga loyiq. Yana savol bo'lsa, bemalol yozing.</p>";
+  const sc=k=>k.reduce((a,w)=>a+(t.includes(w)?w.length:0),0);
+  const pool=[...ERA.map(e=>({s:sc(e.k),h:`<div class="yr">${esc(e.w)}</div><h3>${esc(e.n)}</h3>${md(e.a)}${tagHtml(e.tag)}`})),
+    ...SCH.map(s=>({s:sc(s[4])*1.2,h:`<div class="yr">${esc(s[1])} · ${esc(s[2])}</div><h3>${esc(s[0])}</h3>${md(s[5])}${tagHtml("aniq")}`}))].sort((a,b)=>b.s-a.s)[0];
+  if(pool.s)return pool.h;
+  return "<p>Kechirasiz, oflayn rejimda bu savolga javob bera olmayman. O'ngdagi davrlar yoki allomalardan birini tanlang, yoki \"Temuriylar\", \"jadidlar\", \"Ibn Sino\" kabi so'z bilan so'rang.</p>"}
+
+/* ============ 6. Suhbat ============ */
+function chips(list){quick.innerHTML="";for(const s of list){const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=s;b.onclick=()=>ask(s);quick.appendChild(b)}}
+const START=["Temuriylar davri qanday bo'lgan?","Jadidlar kimlar edi?","Ulug'bek rasadxonasi","Mustaqillik qachon e'lon qilingan?","Shiroq — fakt yoki afsona?"];
+async function ask(text){text=String(text||"").trim();if(!text||busy)return;busy=true;sb.disabled=true;q.value="";user(text);hist.push({role:"user",content:text});quick.innerHTML="";
+  if(mode==="offline"){await new Promise(r=>setTimeout(r,350));const h=offline(text);bubble("b",h);hist.push({role:"assistant",content:h.replace(/<[^>]+>/g," ")});chips(START.filter(s=>s!==text).slice(0,3));busy=false;sb.disabled=false;return}
+  const d=bubble("b",'<span class="thinking">Manbalarni varaqlayapman…</span>');
+  try{const full=await aiAnswer(t=>{const {body}=split(t);if(body){d.innerHTML=md(body);log.scrollTop=log.scrollHeight}});
+    const {body,sug,tag}=split(full||"");d.innerHTML=md(body||"Kechirasiz, javob bo'sh keldi. Savolni boshqacha yozib ko'ring.")+tagHtml(tag);
+    hist.push({role:"assistant",content:full});chips(sug.length?sug:START.slice(0,3))}
+  catch(e){const off=offline(text);
+    d.innerHTML=(e.code==="rate_limited"?'<p class="thinking">Sun\'iy intellekt hozir band, bir daqiqadan so\'ng qayta urinib ko\'ring. Hozircha ichki bazadan javob:</p>':'<p class="thinking">Sun\'iy intellekt javob bermadi, ichki bazadan javob:</p>')+off;
+    hist.pop();chips(START.slice(0,3))}
+  log.scrollTop=log.scrollHeight;busy=false;sb.disabled=false}
+$("f").addEventListener("submit",e=>{e.preventDefault();ask(q.value)});
+
+bubble("b",`<h3>Xush kelibsiz!</h3><p>Men <b>Tarixnoma</b> — O'zbekiston tarixi bo'yicha suhbatdoshingizman. Tosh davridan mustaqillikkacha bo'lgan davrlar, sulolalar, allomalar va madaniyat haqida so'rang.</p><p>Har javob ostida uning <b>ishonchlilik belgisi</b> chiqadi: ilmiy aniq, munozarali yoki afsona.</p>`);
+chips(START);detect();
+}
+</script>
+</body>
+</html>
